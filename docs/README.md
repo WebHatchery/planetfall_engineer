@@ -18,6 +18,12 @@ When documents disagree, use this order:
 until every linked acceptance criterion passes. IDs are stable references for
 code, tests, map data, commits, and later issue tracking.
 
+Behavior and scenario lists describe coverage, not a required count of test
+functions. `CODE_STANDARDS.md` §11 governs simple public-API tests in each
+crate's `tests/` directory and the five-case target per cohesive feature.
+UI and rendering checks use captures and interaction review unless a specific
+regression warrants an automated test.
+
 ## Document map
 
 | Document | Purpose |

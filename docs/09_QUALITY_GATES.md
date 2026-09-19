@@ -14,16 +14,26 @@ The test/publisher path MUST enforce:
 - compilation for all project targets exercised by the publisher;
 - Clippy with warnings denied for project code;
 - `cargo test` including the shared source-size gate;
-- every non-test `.rs` file below 800 lines;
+- every `.rs` file within 800 total physical lines, including tests;
 - content load and cross-reference validation;
 - no enabled fluid/device without required verification coverage;
 - fabrication/deposit and power definitions, ledgers, refunds, allocation, and
   save/hash tests plus `lab_field_economy` coverage;
-- shared-toolkit 3D camera, screen-ray, AABB, and GLB-loader tests;
-- 3D terrain/fluid mesh, model/port, picking, and render-snapshot tests.
+- existing shared-toolkit checks relevant to changed 3D APIs;
+- visual capture and interaction checks for 3D rendering and picking.
 
-The implementation SHOULD add one test owner per behavior module rather than a
-single integration-test crate, following `AGENTS.md` inline/child test rules.
+`CODE_STANDARDS.md` §11 governs test scope, style, count, and placement. Focus
+automated tests on core calculations, state transitions, JSON loading, and
+useful regressions. Keep fixtures simple and name tests as behavior rules.
+Strongly target no more than five `#[test]` cases per major feature across all
+of its files; consolidate related inputs with table-driven assertions without
+combining unrelated contracts or removing useful coverage. Review affected
+features before committing and explain any distinct coverage requiring more.
+
+All tests and test-only helpers belong in each crate's `tests/` directory and
+exercise its public API. Migrate legacy source-side tests separately before
+expanding coverage. UI and rendering generally do not need unit tests; use
+the capture and manual interaction gates below for their presentation.
 
 ## 3. Deterministic scenario suite
 
@@ -123,12 +133,11 @@ At every size:
 - reduced-motion mode has no required information only in animation;
 - water/lava/slurry/steam and alert levels have non-color distinctions.
 
-The deterministic UI-unit suite maps logical click coordinates to every title
-entry, both laboratories, all ten device bays, all ten build-palette entries,
-Recover/Dismantle/device-toggle/Power-overlay,
-Rotate/Commit/Cancel, Pause/1X/2X/4X, and verification Reset/Step/Return. A
-control with no matching action or an overlapping/off-panel coordinate fails
-that suite.
+The interaction review checks every title entry, both laboratories, all ten
+device bays, all ten build-palette entries, Recover/Dismantle/device-toggle/
+Power-overlay, Rotate/Commit/Cancel, Pause/1X/2X/4X, and verification
+Reset/Step/Return. Check that each control triggers its advertised action and
+has a usable, non-overlapping hit region at the supported viewport sizes.
 
 Mission alert state is authoritative and text-labeled at four levels: clear,
 advisory, warning, and critical. Hazard failure timers remain separate from
@@ -221,7 +230,8 @@ At each content milestone, perform and record:
 - resize while palette, inspector, tutorial prompt, and pause menu are open;
 - WebGL persistence across page reload through toolkit save slots.
 
-No manual check substitutes for deterministic behavior tests.
+Manual interaction and visual checks complement automated tests of the
+authoritative game rules; they do not require a unit test for each UI control.
 
 ## 8. Performance gates
 

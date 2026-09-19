@@ -213,6 +213,11 @@ never grants power, fabrication, devices, or altered settings.
 
 ## 8. Automated tutorial tests
 
+These are behavior and input-variant requirements, not one `#[test]` per
+bullet or tutorial step. Group related streams and steps with table-driven
+assertions under `CODE_STANDARDS.md` §11. Keep all tests and helpers in the
+crate's `tests/` directory and exercise the public tutorial/mission API.
+
 - A full reference command stream reaches T14 and mission success with the
   exact 28 recovered / 17 spent / 11 remaining fabrication ledger.
 - Every step ignores unrelated UI-only commands without advancing.

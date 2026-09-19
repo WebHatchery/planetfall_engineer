@@ -70,7 +70,8 @@ Before enabling a new device, its technical delta MUST specify stable ID,
 category, footprint, rotations, placement surfaces, cost/unlock, input/output
 ports, capacity/rate, settings, power, material ratings, failure behavior,
 inspect fields, overlay cues, save state, deterministic tick phase, and every
-rejection reason. The same change adds unit tests and `device_<id>` per §05.
+rejection reason. The same change adds high-value public-API behavior coverage
+under `CODE_STANDARDS.md` §11 and `device_<id>` per §05.
 
 No device is added solely to satisfy a category count. It must solve an authored
 mission problem and be understandable in its isolated showcase.

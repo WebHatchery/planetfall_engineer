@@ -270,7 +270,7 @@ Each frame renders:
 
 State mutation is forbidden during all draw passes.
 
-## 11. 3D acceptance tests
+## 11. 3D acceptance checks
 
 The R0 renderer is not complete until:
 
@@ -290,3 +290,8 @@ The R0 renderer is not complete until:
   simulation state or replay hash;
 - §09 3D draw-call, mesh, picking, resize, and performance gates pass on Windows
   and WebGL.
+
+Verify presentation through deterministic captures and interactive inspection.
+Any focused regression test for underlying calculations follows
+`CODE_STANDARDS.md` §11; this checklist does not mandate renderer unit tests
+or one `#[test]` per item.

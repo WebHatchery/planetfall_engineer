@@ -143,7 +143,7 @@ The slice is complete only when all statements are true:
 6. Save/load during pause and active simulation preserves state to documented
    quantization tolerances and resumes deterministically.
 7. All gates in `09_QUALITY_GATES.md` pass through `publish.ps1`.
-8. No touched non-test Rust file reaches 800 lines, and module ownership matches
+8. Every touched Rust file stays within 800 total physical lines, including tests, and module ownership matches
    `02_TECHNICAL_ARCHITECTURE.md`.
 9. Every playable and verification map is rendered, picked, built, inspected,
    and captured through the orthographic 3D path defined by §11.

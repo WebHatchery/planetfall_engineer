@@ -14,6 +14,7 @@ when its first behavior is implemented. Do not create `mod.rs` files.
 
 ```text
 src/
+  lib.rs                   intentional public API for game logic and tests
   main.rs                  window setup and outer frame loop only
   game.rs                  app state orchestration and screen transitions
   app_state.rs             title/campaign/mission/debrief state enum
@@ -56,9 +57,12 @@ src/
     tutorial.rs            prompt presentation and focus treatment
 ```
 
-No non-test `.rs` file may reach 800 lines. Split by cohesive ownership before
-the limit. Tests stay inline at the bottom of their owner or in `foo/tests.rs`
-when the test module exceeds the repository threshold.
+Every `.rs` file, including tests, must stay within 800 total physical lines
+under `CODE_STANDARDS.md` §2.2. Split by cohesive responsibility before the limit.
+Each crate owns a `tests/` directory beside its `Cargo.toml`; all tests and
+test-only helpers belong there and exercise its intentional public API.
+`main.rs` uses the library. Keep internals private unless a public seam is
+intentional; do not put test modules or helpers under `src/` (§11.4).
 
 ## 3. Dependency direction
 
