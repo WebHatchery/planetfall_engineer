@@ -306,3 +306,7 @@ complete U1 before committing downstream layout decisions.
   within 800 lines. Run `./publish.ps1` without parameters after each meaningful
   implementation change and report success or the exact blocker; this audit-only
   TODO edit itself does not require a game deployment.
+
+## Settings and display
+
+- [ ] Add a player-accessible Settings option with a persisted Fullscreen toggle.
