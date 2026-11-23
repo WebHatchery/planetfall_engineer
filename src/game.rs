@@ -87,6 +87,12 @@ fn overlay_name(mode: u8) -> &'static str {
 }
 
 impl Game {
+    pub fn analytics_playing(&self) -> bool {
+        self.frontend_mode == FrontendMode::Playing
+            && self.verification_mode.is_none()
+            && !self.pause_menu
+    }
+
     pub async fn new() -> Self {
         // GameData is embedded and validated before the first frame; failure
         // here means the shipped binary cannot satisfy its startup contract.

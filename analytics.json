@@ -1,0 +1,6 @@
+{
+  "schema_version": 1,
+  "endpoint": "https://webhatchery.au/game_analytics/api/v1/events",
+  "game": "planetfall_engineer",
+  "write_key": "hs-403d018507683b202d90b6af24a32fcd3084ce729fae66c4"
+}
