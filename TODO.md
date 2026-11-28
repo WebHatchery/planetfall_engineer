@@ -19,7 +19,10 @@ local builds and agent-driven input; investigation items are not confirmed bugs.
 
 - [ ] **P1 — Make construction quotes and cancellation explicit.** In `src/game_build.rs` and
   engineering views, show cost, eligibility, queued-plan status, and refusal reasons before
-  placement. Keep simulation controls separate from navigation and recovery.
+  placement. Placement preview now shares footprint, queued-plan and stock checks with the queue;
+  include mission/tutorial restrictions and make the complete quote readable before commitment.
+  The 1920x1080 active-level capture still clips the build readout at the right edge. Keep
+  simulation controls separate from navigation and recovery.
 
 - [ ] **P1 — Add persisted Settings and Fullscreen.** Provide a visible route from title and play,
   use toolkit preferences, report write failures, and respect browser gesture requirements.
@@ -34,5 +37,5 @@ local builds and agent-driven input; investigation items are not confirmed bugs.
 
 - [ ] **P2 — Verify all three campaign levels and device bays locally.** Use agent-controlled input
   for tutorial, placement, run/pause, undo/recovery where supported, success/failure, and
-  return-to-campaign. Check dense devices, fluid/heat views, long text, and minimum canvases; fix
+  return-to-campaign. Check dense devices, fluid/heat views, and long text at 1920x1080; fix
   reproduced blockers and refresh affected captures.

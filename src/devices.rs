@@ -310,7 +310,7 @@ impl DeviceSystem {
         rotation: u8,
         fabrication: &mut FabricationState,
     ) -> Result<u32, DeviceError> {
-        validate_placement(world, &self.devices, &self.queued, device, anchor, rotation)?;
+        self.validate_queue(world, device, anchor, rotation, fabrication)?;
         fabrication
             .reserve(device.cost())
             .map_err(|_| DeviceError::InsufficientFabrication)?;
@@ -324,6 +324,22 @@ impl DeviceSystem {
             cost: device.cost(),
         });
         Ok(plan_id)
+    }
+
+    /// Check the same footprint and stock constraints used by a queued plan.
+    pub fn validate_queue(
+        &self,
+        world: &SimulationWorld,
+        device: DeviceId,
+        anchor: CellPos,
+        rotation: u8,
+        fabrication: &FabricationState,
+    ) -> Result<(), DeviceError> {
+        validate_placement(world, &self.devices, &self.queued, device, anchor, rotation)?;
+        if !fabrication.can_reserve(device.cost()) {
+            return Err(DeviceError::InsufficientFabrication);
+        }
+        Ok(())
     }
 
     pub fn cancel_last_plan(&mut self, fabrication: &mut FabricationState) -> bool {

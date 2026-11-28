@@ -162,6 +162,16 @@ fn queued_plans_reserve_fabrication_and_commit_atomically() {
         Ok(0)
     );
     assert_eq!(
+        devices.validate_queue(
+            &world,
+            DeviceId::Channel,
+            CellPos { x: 0, y: 0 },
+            0,
+            &fabrication,
+        ),
+        Err(planetfall_engineer::devices::DeviceError::Occupied)
+    );
+    assert_eq!(
         devices.queue(
             &world,
             DeviceId::Pipe,
@@ -172,6 +182,16 @@ fn queued_plans_reserve_fabrication_and_commit_atomically() {
         Ok(1)
     );
     assert_eq!(fabrication.reserved_fu, 5);
+    assert_eq!(
+        devices.validate_queue(
+            &world,
+            DeviceId::Channel,
+            CellPos { x: 2, y: 0 },
+            0,
+            &fabrication,
+        ),
+        Err(planetfall_engineer::devices::DeviceError::InsufficientFabrication)
+    );
     let committed = devices.commit_plan(&world, &mut fabrication).unwrap();
     assert_eq!(committed, vec![0, 1]);
     assert!(devices.queued.is_empty());

@@ -1,57 +1,31 @@
 //! Player-facing placement preview derived from authoritative footprint rules.
 
+use crate::devices::DeviceError;
 use crate::game::Game;
-use crate::state::CellPos;
 use macroquad::prelude::*;
 
 impl Game {
     pub(crate) fn placement_preview(&self) -> (bool, &'static str) {
-        let anchor = self.session.selected;
-        let (width, height) = self.placement_device.footprint();
-        if anchor.x + width > self.session.simulation.width
-            || anchor.y + height > self.session.simulation.height
-        {
-            return (false, "out of bounds");
+        let world = &self.session.simulation;
+        match world.devices.validate_queue(
+            world,
+            self.placement_device,
+            self.session.selected,
+            self.placement_rotation,
+            &world.fabrication,
+        ) {
+            Ok(()) => (true, "ready"),
+            Err(error) => (
+                false,
+                match error {
+                    DeviceError::OutOfBounds => "out of bounds",
+                    DeviceError::Occupied => "occupied or queued",
+                    DeviceError::InsufficientFabrication => "fabrication exhausted",
+                    DeviceError::Protected => "protected cell",
+                    DeviceError::InvalidRotation => "invalid rotation",
+                },
+            ),
         }
-        if (0..height).any(|dy| {
-            (0..width).any(|dx| {
-                self.session
-                    .simulation
-                    .index(CellPos {
-                        x: anchor.x + dx,
-                        y: anchor.y + dy,
-                    })
-                    .is_some_and(|index| self.session.simulation.definitions[index].protected)
-            })
-        }) {
-            return (false, "protected cell");
-        }
-        if (0..height).any(|dy| {
-            (0..width).any(|dx| {
-                let pos = CellPos {
-                    x: anchor.x + dx,
-                    y: anchor.y + dy,
-                };
-                self.session
-                    .simulation
-                    .devices
-                    .devices
-                    .iter()
-                    .any(|placed| {
-                        let (placed_width, placed_height) = placed.device.footprint();
-                        pos.x >= placed.anchor.x
-                            && pos.x < placed.anchor.x + placed_width
-                            && pos.y >= placed.anchor.y
-                            && pos.y < placed.anchor.y + placed_height
-                    })
-            })
-        }) {
-            return (false, "occupied");
-        }
-        if self.session.simulation.fabrication.available_fu < self.placement_device.cost() {
-            return (false, "fabrication exhausted");
-        }
-        (true, "ready")
     }
 
     pub(crate) fn draw_placement_ghost(&self) {
