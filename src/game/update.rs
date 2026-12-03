@@ -6,11 +6,9 @@ use crate::{
     mission::{campaign_summary, CommandKind, MissionPhase},
     simulation::{FluidId, TerrainAction},
     state::{save_session, TimeControl},
-    ui,
-    ui_action::{pause_action_at, UiAction},
+    ui_action::UiAction,
 };
 use macroquad::prelude::*;
-use macroquad_toolkit::ui::virtual_mouse_position;
 
 impl Game {
     pub fn update(&mut self, dt: f32) {
@@ -29,13 +27,6 @@ impl Game {
         {
             return;
         }
-        if is_key_pressed(KeyCode::Escape) {
-            self.dispatch_action(UiAction::TogglePause);
-        }
-        if self.pause_menu {
-            self.update_pause_input();
-            return;
-        }
         self.update_camera_and_pointer(dt);
         self.update_shortcuts();
         self.advance_simulation(dt);
@@ -44,27 +35,6 @@ impl Game {
     fn update_briefing_input(&mut self) {
         if is_key_pressed(KeyCode::Enter) || self.handle_briefing_click() {
             self.dispatch_action(UiAction::BeginMission);
-        }
-    }
-
-    fn update_pause_input(&mut self) {
-        let action = if is_mouse_button_pressed(MouseButton::Left) {
-            let point = virtual_mouse_position(ui::LOGICAL_WIDTH, ui::LOGICAL_HEIGHT);
-            pause_action_at(point.x, point.y)
-        } else if is_key_pressed(KeyCode::F12) {
-            Some(UiAction::ResetMission)
-        } else if is_key_pressed(KeyCode::F5) {
-            Some(UiAction::Save)
-        } else if is_key_pressed(KeyCode::F9) {
-            Some(UiAction::Load)
-        } else {
-            None
-        };
-        if let Some(action) = action {
-            self.dispatch_action(action);
-            if matches!(action, UiAction::SetTime(_) | UiAction::ResetMission) {
-                self.pause_menu = false;
-            }
         }
     }
 

@@ -1,6 +1,5 @@
-//! Mission, briefing, guide, pause, and terminal panels.
+//! Mission, briefing, guide, and terminal panels.
 
-use super::buttons::draw_button;
 use crate::{content::ContentRegistry, mission::MissionPhase, state::GameSession};
 use macroquad::prelude::*;
 use macroquad_toolkit::prelude::*;
@@ -26,9 +25,6 @@ pub(super) fn draw_mission_overlays(ctx: &super::UiContext<'_>) {
         && ctx.session.mission.id != crate::mission::MissionId::L01FirstFlow
     {
         draw_stage_guide(ctx.session.mission.id, ctx.content);
-    }
-    if ctx.pause_menu {
-        draw_pause_menu();
     }
 }
 
@@ -234,74 +230,6 @@ pub(super) fn draw_stage_guide(id: crate::mission::MissionId, content: &ContentR
         42.0,
         158.0,
         TextStyle::new(14.0, Color::new(0.84, 0.88, 0.9, 1.0)).params(),
-    );
-}
-
-pub(super) fn draw_pause_menu() {
-    draw_rectangle(
-        400.0,
-        150.0,
-        480.0,
-        340.0,
-        Color::new(0.03, 0.045, 0.07, 0.98),
-    );
-    draw_rectangle_lines(
-        400.0,
-        150.0,
-        480.0,
-        340.0,
-        2.0,
-        Color::new(0.95, 0.8, 0.35, 1.0),
-    );
-    draw_ui_text_ex(
-        "SURVEY PAUSED",
-        458.0,
-        196.0,
-        TextStyle::new(28.0, Color::new(0.95, 0.8, 0.35, 1.0)).params(),
-    );
-    draw_ui_text_ex(
-        "Simulation and commands are frozen",
-        458.0,
-        224.0,
-        TextStyle::new(16.0, Color::new(0.76, 0.82, 0.86, 1.0)).params(),
-    );
-    draw_ui_text_ex(
-        "TIME CONTROL",
-        430.0,
-        238.0,
-        TextStyle::new(16.0, WHITE).params(),
-    );
-    for (x, label) in [
-        (430.0, "RESUME 1X"),
-        (550.0, "RESUME 2X"),
-        (670.0, "RESUME 4X"),
-    ] {
-        draw_button(
-            Rect::new(x, 242.0, 110.0, 32.0),
-            label,
-            11.0,
-            ButtonTone::Positive,
-        );
-    }
-    for (x, label) in [(430.0, "SAVE"), (555.0, "LOAD"), (680.0, "RESET")] {
-        draw_button(
-            Rect::new(x, 290.0, 125.0, 32.0),
-            label,
-            11.0,
-            ButtonTone::Positive,
-        );
-    }
-    draw_ui_text_ex(
-        "Saving and reset preserve the authoritative field ledger",
-        430.0,
-        354.0,
-        TextStyle::new(14.0, WHITE).params(),
-    );
-    draw_ui_text_ex(
-        "Escape returns to the survey",
-        430.0,
-        382.0,
-        TextStyle::new(14.0, Color::new(0.56, 0.66, 0.72, 1.0)).params(),
     );
 }
 

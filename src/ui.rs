@@ -26,7 +26,6 @@ pub struct UiContext<'a> {
     pub camera_zoom: f32,
     pub notice: &'a str,
     pub verification_label: Option<&'a str>,
-    pub pause_menu: bool,
     pub placement_device: crate::devices::DeviceId,
     pub placement_rotation: u8,
     pub placement_valid: bool,

@@ -6,7 +6,7 @@ use planetfall_engineer::game_build::{
     FieldControl,
 };
 use planetfall_engineer::state::TimeControl;
-use planetfall_engineer::ui_action::{pause_action_at, UiAction};
+use planetfall_engineer::ui_action::UiAction;
 
 #[test]
 fn every_visible_build_control_maps_to_its_action() {
@@ -84,26 +84,4 @@ fn visible_controls_emit_central_actions() {
         field_control_action(FieldControl::ToggleDevice),
         UiAction::ToggleSelectedDevice
     );
-}
-
-#[test]
-fn pause_overlay_actions_have_logical_touch_targets() {
-    for (x, expected) in [
-        (480.0, UiAction::SetTime(TimeControl::OneX)),
-        (600.0, UiAction::SetTime(TimeControl::TwoX)),
-        (720.0, UiAction::SetTime(TimeControl::FourX)),
-        (480.0, UiAction::Save),
-        (610.0, UiAction::Load),
-        (740.0, UiAction::ResetMission),
-    ] {
-        let y = if expected == UiAction::Save
-            || expected == UiAction::Load
-            || expected == UiAction::ResetMission
-        {
-            306.0
-        } else {
-            258.0
-        };
-        assert_eq!(pause_action_at(x, y), Some(expected));
-    }
 }

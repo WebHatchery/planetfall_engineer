@@ -4,7 +4,7 @@ use super::Game;
 use crate::{
     mission::{CommandKind, MissionPhase},
     replay::run_all_scenarios,
-    state::{load_session, save_session, TimeControl},
+    state::{load_session, save_session},
     ui_action::UiAction,
 };
 
@@ -19,14 +19,6 @@ impl Game {
 
     fn dispatch_field_action(&mut self, action: UiAction) -> Option<bool> {
         match action {
-            UiAction::TogglePause => {
-                self.pause_menu = !self.pause_menu;
-                if self.pause_menu {
-                    self.session.time_control = TimeControl::Paused;
-                    self.notice = "Pause menu open".into();
-                }
-                Some(true)
-            }
             UiAction::SetTime(time) => {
                 self.set_time(time);
                 Some(true)

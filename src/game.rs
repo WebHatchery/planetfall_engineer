@@ -27,7 +27,6 @@ pub struct Game {
     pub(crate) camera: FoundationCamera,
     pub(crate) lab: FluidsLab,
     pub(crate) notice: String,
-    pub(crate) pause_menu: bool,
     pub(crate) placement_device: DeviceId,
     pub(crate) placement_rotation: u8,
     pub(crate) overlay_mode: u8,
@@ -87,10 +86,36 @@ fn overlay_name(mode: u8) -> &'static str {
 }
 
 impl Game {
-    pub fn analytics_playing(&self) -> bool {
+    /// A mission or verification bay is running: Exit to Menu applies.
+    pub fn in_game(&self) -> bool {
         self.frontend_mode == FrontendMode::Playing
-            && self.verification_mode.is_none()
-            && !self.pause_menu
+    }
+
+    /// React to the shared Escape menu.
+    pub fn handle_menu(&mut self, event: macroquad_toolkit::menu::MenuEvent) {
+        use macroquad_toolkit::menu::MenuEvent;
+        match event {
+            MenuEvent::ExitToMenu => {
+                self.verification_mode = None;
+                self.verification_returns_to_menu = false;
+                self.frontend_mode = FrontendMode::Title;
+            }
+            MenuEvent::SettingsApplied(_) => {}
+            MenuEvent::Action("save") => {
+                self.dispatch_action(crate::ui_action::UiAction::Save);
+            }
+            MenuEvent::Action("load") => {
+                self.dispatch_action(crate::ui_action::UiAction::Load);
+            }
+            MenuEvent::Action("reset") => {
+                self.dispatch_action(crate::ui_action::UiAction::ResetMission);
+            }
+            MenuEvent::Action(_) => {}
+        }
+    }
+
+    pub fn analytics_playing(&self) -> bool {
+        self.frontend_mode == FrontendMode::Playing && self.verification_mode.is_none()
     }
 
     pub async fn new() -> Self {
@@ -109,7 +134,7 @@ impl Game {
         session.world = WorldState::from_simulation(&session.simulation);
         let camera = FoundationCamera::new(data.config.world_width, data.config.world_height);
         let content_maps = data.content.maps.len();
-        Self { data, session, checkpoint_session: None, saved_campaign_session: None, verification_mode: None, verification_returns_to_menu: false, frontend_mode: FrontendMode::Title, _assets: assets, terrain_texture, camera, lab: FluidsLab::new(), notice: format!("First Flow ready — {width}×{height} — FAB {} — reference {}–{} ticks — content {content_maps} maps validated", campaign.fabrication_start_fu, campaign.reference_tick_range.0, campaign.reference_tick_range.1), pause_menu: false, placement_device: DeviceId::Channel, placement_rotation: 0, overlay_mode: 0 }
+        Self { data, session, checkpoint_session: None, saved_campaign_session: None, verification_mode: None, verification_returns_to_menu: false, frontend_mode: FrontendMode::Title, _assets: assets, terrain_texture, camera, lab: FluidsLab::new(), notice: format!("First Flow ready — {width}×{height} — FAB {} — reference {}–{} ticks — content {content_maps} maps validated", campaign.fabrication_start_fu, campaign.reference_tick_range.0, campaign.reference_tick_range.1), placement_device: DeviceId::Channel, placement_rotation: 0, overlay_mode: 0 }
     }
 
     pub fn begin_capture_scene(&mut self, scene: &str) {
@@ -176,9 +201,7 @@ impl Game {
             self.notice = "Success debrief fixture ready".into();
         }
         if scene.contains("pause") {
-            self.pause_menu = true;
-            self.session.time_control = TimeControl::Paused;
-            self.notice = "Pause menu capture fixture".into();
+            macroquad_toolkit::menu::open();
         }
     }
 
@@ -194,7 +217,7 @@ impl Game {
             self.session.simulation.height as usize,
         );
         self.notice = "Capture fixture reset".into();
-        self.pause_menu = false;
+        macroquad_toolkit::menu::close();
         self.placement_rotation = 0;
         self.overlay_mode = 0;
     }

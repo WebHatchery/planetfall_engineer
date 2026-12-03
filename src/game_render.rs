@@ -33,7 +33,6 @@ impl Game {
             camera_zoom: self.camera.zoom,
             notice: &self.notice,
             verification_label: self.verification_mode.map(verification_label),
-            pause_menu: self.pause_menu,
             placement_device: self.placement_device,
             placement_rotation: self.placement_rotation,
             placement_valid,

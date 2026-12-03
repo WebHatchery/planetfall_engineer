@@ -19,7 +19,7 @@ const BUTTON_HEIGHT: f32 = 48.0;
 
 impl Game {
     pub(crate) fn update_frontend(&mut self) {
-        if is_key_pressed(KeyCode::Escape) {
+        if self.frontend_mode != FrontendMode::Title && macroquad_toolkit::menu::take_escape() {
             self.frontend_mode = FrontendMode::Title;
             return;
         }
@@ -37,6 +37,8 @@ impl Game {
             (FrontendMode::Title, 2) => {
                 self.dispatch_action(UiAction::OpenVerificationSelect);
             }
+            (FrontendMode::Title, 3) => macroquad_toolkit::menu::open_settings(),
+            (FrontendMode::Title, 4) => macroquad_toolkit::menu::quit_game(),
             (FrontendMode::CampaignSelect, 0..=2) => {
                 let id = MissionId::ALL[choice];
                 self.dispatch_action(UiAction::SelectMission(id));
@@ -117,10 +119,12 @@ impl Game {
             "Test every fluid and device",
             true,
         );
+        draw_menu_button(3, "SETTINGS", "Volume and display", true);
+        draw_menu_button(4, "EXIT GAME", "Close the field manual", true);
         draw_ui_text_ex(
             "Tap an option to begin",
             320.0,
-            548.0,
+            640.0,
             TextStyle::new(14.0, Color::new(0.54, 0.63, 0.68, 1.0)).params(),
         );
     }
@@ -326,10 +330,15 @@ fn mouse_choice(mode: FrontendMode) -> Option<usize> {
 
 pub fn frontend_mouse_choice_at(mode: FrontendMode, x: f32, y: f32) -> Option<usize> {
     match mode {
-        FrontendMode::Title | FrontendMode::CampaignSelect => (MENU_X..=MENU_X + MENU_WIDTH)
-            .contains(&x)
-            .then_some(((y - 300.0) / 62.0) as usize)
-            .filter(|choice| *choice < 3 && (300.0..=300.0 + 3.0 * 62.0).contains(&y)),
+        FrontendMode::Title | FrontendMode::CampaignSelect => {
+            let rows = if mode == FrontendMode::Title { 5 } else { 3 };
+            (MENU_X..=MENU_X + MENU_WIDTH)
+                .contains(&x)
+                .then_some(((y - 300.0) / 62.0) as usize)
+                .filter(|choice| {
+                    *choice < rows && (300.0..=300.0 + rows as f32 * 62.0).contains(&y)
+                })
+        }
         FrontendMode::VerificationSelect => {
             if (MENU_X..=MENU_X + MENU_WIDTH).contains(&x) && (300.0..=348.0).contains(&y) {
                 return Some(0);
