@@ -19,9 +19,6 @@ local builds and agent-driven input; investigation items are not confirmed bugs.
   The 1920x1080 active-level capture still clips the build readout at the right edge. Keep
   simulation controls separate from navigation and recovery.
 
-- [ ] **P1 — Add persisted Settings and Fullscreen.** Provide a visible route from title and play,
-  use toolkit preferences, report write failures, and respect browser gesture requirements.
-
 - [ ] **P2 — Verify all three campaign levels and device bays locally.** Use agent-controlled input
   for tutorial, placement, run/pause, undo/recovery where supported, success/failure, and
   return-to-campaign. Check dense devices, fluid/heat views, and long text at 1920x1080; fix
@@ -29,11 +26,16 @@ local builds and agent-driven input; investigation items are not confirmed bugs.
 
 ## Desktop resolution
 
-- [ ] **P2 - Verify and fix the actual 1920x1080 client area.** Check the default
-  window with a fresh profile and no size overrides. The reference is 1280x720. Check for a capture override before changing startup behavior.
-  Correct any mismatch while preserving saved choices and smaller viewports.
-  Repeat the hidden capture for `title` at 1920x1080, confirm the PNG
-  dimensions and check Settings, gameplay layout and pointer alignment.
+- [ ] **P2 - Verify the native client and exported capture dimensions.**
+  `main.rs` requests 1920x1080. On this 1920x1080 desktop, a windowed request
+  cannot fit: the wrapper settled at 1904x1022 client (outer 1920x1061). We did
+  not force fullscreen or change desktop settings.
+  The Settings page fills its captured area and remains readable in both size
+  checks, but exported title/Settings images measured 1888x983 for the
+  verified 1904x1022 client; pause measured 1904x1022. Settings at a requested
+  1280x720 measured 1264x681. Resolve this capture/client discrepancy and verify
+  pointer alignment in a native launch on a host that can fit 1920x1080 before
+  marking this resolution check complete.
 
 ## UI Simplification
 

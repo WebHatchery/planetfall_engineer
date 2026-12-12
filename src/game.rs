@@ -139,6 +139,11 @@ impl Game {
 
     pub fn begin_capture_scene(&mut self, scene: &str) {
         self.reset_capture_state();
+        if scene.starts_with("settings") {
+            self.frontend_mode = FrontendMode::Title;
+            macroquad_toolkit::menu::open_settings();
+            return;
+        }
         if scene.starts_with("title") {
             self.frontend_mode = FrontendMode::Title;
             return;
